@@ -26,38 +26,13 @@ export async function POST(request: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const originalSize = arrayBuffer.byteLength;
 
-    const sourcePdf = await PDFDocument.load(arrayBuffer, {
-      ignoreEncryption: true,
-    });
-
-    // Create a new PDF and copy all pages
-    // This effectively flattens form fields and annotations by
-    // re-rendering page content without interactive elements
-    const newPdf = await PDFDocument.create();
-    const pageIndices = sourcePdf.getPageIndices();
-    const pages = await newPdf.copyPages(sourcePdf, pageIndices);
-    pages.forEach((page) => newPdf.addPage(page));
-
-    // Copy all available metadata
-    const title = sourcePdf.getTitle();
-    const author = sourcePdf.getAuthor();
-    const subject = sourcePdf.getSubject();
-    const creator = sourcePdf.getCreator();
-    const keywords = sourcePdf.getKeywords();
-
-    if (title) newPdf.setTitle(title);
-    if (author) newPdf.setAuthor(author);
-    if (subject) newPdf.setSubject(subject);
-    if (creator) newPdf.setCreator(creator);
-    if (keywords) newPdf.setKeywords(Array.isArray(keywords) ? keywords : [keywords]);
-
-    newPdf.setProducer('Toolverse PDF Flattener');
-    newPdf.setCreationDate(new Date());
-    newPdf.setModificationDate(new Date());
-
-    const pdfBytes = await newPdf.save({
-      useObjectStreams: true,
-    });
+    const pdf = await PDFDocument.load(arrayBuffer);
+    const form = pdf.getForm();
+    if (!form.getFields().length) {
+      return NextResponse.json({ error: 'No interactive form fields found.' }, { status: 422 });
+    }
+    form.flatten();
+    const pdfBytes = await pdf.save();
 
     const newSize = pdfBytes.byteLength;
 
@@ -67,7 +42,7 @@ export async function POST(request: NextRequest) {
         'Content-Disposition': `attachment; filename="flattened_${file.name}"`,
         'X-Original-Size': originalSize.toString(),
         'X-Flattened-Size': newSize.toString(),
-        'X-Page-Count': pageIndices.length.toString(),
+        'X-Page-Count': pdf.getPageCount().toString(),
       },
     });
 

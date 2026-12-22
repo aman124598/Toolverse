@@ -1,32 +1,9 @@
+import { selectedPages } from '@/lib/pdf-pages';
+import JSZip from 'jszip';
 import { NextRequest, NextResponse } from 'next/server';
 import { PDFDocument } from 'pdf-lib';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
-
-function parsePageRanges(rangeStr: string, totalPages: number): number[] {
-  const pages: Set<number> = new Set();
-  const parts = rangeStr.split(',').map(r => r.trim()).filter(Boolean);
-
-  for (const part of parts) {
-    if (part.includes('-')) {
-      const [startStr, endStr] = part.split('-').map(n => n.trim());
-      const start = parseInt(startStr);
-      const end = endStr.toLowerCase() === 'end' ? totalPages : parseInt(endStr);
-      if (!isNaN(start) && !isNaN(end)) {
-        for (let i = Math.max(1, start); i <= Math.min(end, totalPages); i++) {
-          if (!pages.has(i)) pages.add(i);
-        }
-      }
-    } else {
-      const num = parseInt(part);
-      if (!isNaN(num) && num >= 1 && num <= totalPages) {
-        pages.add(num);
-      }
-    }
-  }
-
-  return Array.from(pages).sort((a, b) => a - b);
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -34,7 +11,7 @@ export async function POST(request: NextRequest) {
     const file = formData.get('file') as File;
     const ranges = formData.get('ranges') as string; // e.g., "1-5,8,10-12"
     const mode = formData.get('mode') as string || 'ranges'; // 'ranges', 'every-n', 'individual'
-    const everyN = Math.max(parseInt(formData.get('everyN') as string || '1'), 1);
+    const everyN = Number(formData.get('everyN') ?? 1);
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
@@ -52,76 +29,33 @@ export async function POST(request: NextRequest) {
     }
 
     const arrayBuffer = await file.arrayBuffer();
-    const sourcePdf = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const sourcePdf = await PDFDocument.load(arrayBuffer);
     const totalPages = sourcePdf.getPageCount();
 
     if (totalPages === 0) {
       return NextResponse.json({ error: 'PDF has no pages' }, { status: 400 });
     }
 
-    if (mode === 'individual') {
-      // Split into individual pages — return as single-page PDFs in a JSON response
-      // Since we can't return multiple files easily, we return the first split
-      // For individual pages, split each page into separate PDF
-      const splitPdfs: { page: number; size: number }[] = [];
-      const newPdf = await PDFDocument.create();
-
-      for (let i = 0; i < totalPages; i++) {
-        const [page] = await newPdf.copyPages(sourcePdf, [i]);
-        newPdf.addPage(page);
+    if (mode === 'individual' || mode === 'every-n') {
+      const size = mode === 'individual' ? 1 : everyN;
+      if (!Number.isSafeInteger(size) || size < 1) {
+        return NextResponse.json({ error: 'Invalid group size' }, { status: 400 });
       }
-
-      // Actually for individual mode, just return all pages as separate PDF
-      // We'll return the first page range set if mode is individual
-      const firstPagePdf = await PDFDocument.create();
-      for (let i = 0; i < totalPages; i++) {
-        const singlePdf = await PDFDocument.create();
-        const [page] = await singlePdf.copyPages(sourcePdf, [i]);
-        singlePdf.addPage(page);
-        splitPdfs.push({ page: i + 1, size: (await singlePdf.save()).byteLength });
+      const archive = new JSZip();
+      for (let start = 0; start < totalPages; start += size) {
+        const end = Math.min(start + size, totalPages);
+        const part = await PDFDocument.create();
+        const indices = Array.from({ length: end - start }, (_, i) => start + i);
+        const pages = await part.copyPages(sourcePdf, indices);
+        pages.forEach(page => part.addPage(page));
+        copyMetadata(sourcePdf, part);
+        archive.file(`pages-${start + 1}-${end}.pdf`, await part.save());
       }
-
-      // For individual mode, we return the full PDF with all pages (user splits on frontend)
-      const pdfBytes = await sourcePdf.save();
-      return new NextResponse(Buffer.from(pdfBytes), {
+      const zip = await archive.generateAsync({ type: 'arraybuffer' });
+      return new NextResponse(zip, {
         headers: {
-          'Content-Type': 'application/pdf',
-          'Content-Disposition': 'attachment; filename="split_individual.pdf"',
-          'X-Total-Pages': totalPages.toString(),
-          'X-Mode': 'individual',
-        },
-      });
-    }
-
-    if (mode === 'every-n') {
-      // Split every N pages into a new PDF - returns the first chunk
-      if (everyN >= totalPages) {
-        return NextResponse.json(
-          { error: `Cannot split every ${everyN} pages when document has only ${totalPages} pages` },
-          { status: 400 }
-        );
-      }
-
-      // Split into first chunk
-      const newPdf = await PDFDocument.create();
-      const endPage = Math.min(everyN, totalPages);
-      const pageIndices = Array.from({ length: endPage }, (_, i) => i);
-      const pages = await newPdf.copyPages(sourcePdf, pageIndices);
-      pages.forEach((page) => newPdf.addPage(page));
-
-      copyMetadata(sourcePdf, newPdf);
-      const pdfBytes = await newPdf.save();
-
-      const totalChunks = Math.ceil(totalPages / everyN);
-
-      return new NextResponse(Buffer.from(pdfBytes), {
-        headers: {
-          'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="split_1_of_${totalChunks}.pdf"`,
-          'X-Total-Pages': totalPages.toString(),
-          'X-Chunk-Pages': endPage.toString(),
-          'X-Total-Chunks': totalChunks.toString(),
-          'X-Current-Chunk': '1',
+          'Content-Type': 'application/zip',
+          'Content-Disposition': 'attachment; filename="split.zip"',
         },
       });
     }
@@ -131,7 +65,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No page ranges specified' }, { status: 400 });
     }
 
-    const pageNumbers = parsePageRanges(ranges, totalPages);
+    const pageNumbers = selectedPages(ranges, totalPages);
 
     if (pageNumbers.length === 0) {
       return NextResponse.json({ error: 'No valid pages in the specified range' }, { status: 400 });

@@ -46,7 +46,7 @@ export default function ColorPickerPage() {
   const hsl = hex2hsl(color);
 
   const handleCopy = async (val: string, label: string) => {
-    await Mobile.copyText(val);
+    if (!(await Mobile.copyText(val))) return;
     setCopied(label);
     setTimeout(() => setCopied(null), 2000);
   };

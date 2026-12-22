@@ -1,5 +1,7 @@
 'use client';
 
+import SiteHeader from '@/components/SiteHeader';
+
 import { useState } from 'react';
 
 export default function DiscountCalculatorPage() {
@@ -9,13 +11,15 @@ export default function DiscountCalculatorPage() {
 
   const original = parseFloat(originalPrice) || 0;
   const discount = parseFloat(discountPercent) || 0;
+  const invalid = original < 0 || discount < 0 || discount > 100;
   const savings = (original * discount) / 100;
   const finalPrice = original - savings;
 
   const presets = [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-rose-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-background text-white">
+      <SiteHeader />
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         {/* Hero */}
         <div className="text-center mb-12">
@@ -100,7 +104,8 @@ export default function DiscountCalculatorPage() {
           </div>
 
           {/* Results */}
-          {original > 0 && (
+          {invalid && <p role="alert">Enter a non-negative price and a discount from 0 to 100%.</p>}
+          {!invalid && original > 0 && (
             <div className="grid md:grid-cols-3 gap-4">
               <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-2xl p-6 text-center">
                 <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">You Save</div>
@@ -122,7 +127,7 @@ export default function DiscountCalculatorPage() {
         </div>
 
         {/* Discount Table */}
-        {original > 0 && (
+        {!invalid && original > 0 && (
           <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 border border-gray-200 dark:border-gray-700">
             <h3 className="font-bold text-lg text-gray-800 dark:text-gray-200 mb-4">📊 Quick Reference</h3>
             <div className="grid grid-cols-3 md:grid-cols-5 gap-3">

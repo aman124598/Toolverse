@@ -3,9 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "brand": "node scripts/brand-assets.cjs",
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
+    "test:browser": "node scripts/browser-check.cjs",
+    "test": "node --import tsx --test scripts/tools.test.ts",
     "lint": "eslint",
     "export": "node -e \"console.log('Static export is disabled for this app because it uses API routes. Use npm run build and Capacitor with a live URL or server configuration.')\"",
     "cap:init": "npx cap init Toolverse com.example.toolverse --web-dir=out",
@@ -14,7 +17,6 @@
     "cap:sync": "npx cap sync",
     "cap:open:android": "npx cap open android",
     "cap:open:ios": "npx cap open ios",
-    "generate-tools": "tsx scripts/generate-all-tools.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -35,6 +37,7 @@
     "cryptpdf": "^0.1.1",
     "docx": "^9.5.1",
     "file-saver": "^2.0.5",
+    "jszip": "^3.10.1",
     "next": "16.1.1",
     "pdf-lib": "^1.17.1",
     "pdf-parse": "^2.4.5",
@@ -56,6 +59,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.1",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",
     "typescript": "^5"

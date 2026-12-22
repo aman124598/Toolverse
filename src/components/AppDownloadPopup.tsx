@@ -46,18 +46,12 @@ export function AppDownloadPopup() {
       </button>
 
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shrink-0 shadow-lg">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-        </div>
+        <span aria-hidden="true" className="h-12 w-12 shrink-0 rounded-xl bg-[url('/logo.svg')] bg-cover ring-1 ring-white/10" />
 
         <div className="flex-1">
           <h3 className="font-bold text-white text-lg">Get the Toolverse App</h3>
           <p className="text-zinc-400 text-sm mt-1 mb-3">
-            Experience all 70+ tools in a native app experience.
+            Use Toolverse on your Android device.
           </p>
 
           <ul className="space-y-2 mb-4">
@@ -68,27 +62,27 @@ export function AppDownloadPopup() {
                 <path d="M5 5.5a10 10 0 0 1 14 0"></path>
                 <line x1="12" y1="20" x2="12.01" y2="20"></line>
               </svg>
-              <span>Works offline</span>
+              <span>Quick access</span>
             </li>
             <li className="flex items-center gap-2 text-xs text-zinc-300">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
               </svg>
-              <span>Faster performance</span>
+              <span>File sharing</span>
             </li>
             <li className="flex items-center gap-2 text-xs text-zinc-300">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 <polyline points="9 12 11 14 15 10"></polyline>
               </svg>
-              <span>No tracking, 100% private</span>
+              <span>No signup required</span>
             </li>
           </ul>
 
           <div className="flex gap-2">
             <a
               href="https://github.com/aman124598/Toolverse/releases/latest/download/app-release.apk"
-              className="flex-1 bg-white text-black text-center font-medium py-2 px-4 rounded-lg text-sm hover:bg-zinc-200 transition-colors"
+              className="flex-1 brand-action text-center font-medium py-2 px-4 rounded-lg text-sm hover:bg-zinc-200 transition-colors"
               onClick={handleDismiss}
             >
               Download App

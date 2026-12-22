@@ -1,5 +1,7 @@
 'use client';
 
+import SiteHeader from '@/components/SiteHeader';
+
 import Link from 'next/link';
 import { ReactNode, useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
@@ -54,43 +56,10 @@ export default function ToolLayout({
   };
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-hidden">
-      {/* Gradient Background */}
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-900 via-black to-black">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[120px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-purple-500/5 to-pink-500/5 rounded-full blur-[100px]" />
-      </div>
-
-      <div
-        className="fixed inset-0 opacity-[0.2]"
-        style={{
-          backgroundImage: `radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)`,
-          backgroundSize: '24px 24px'
-        }}
-      />
-
-      {/* Content */}
+    <div className="min-h-screen bg-background text-white overflow-x-clip">
+      <div className="site-backdrop" aria-hidden="true" />
       <div className="relative z-10">
-        {/* Navigation */}
-        <nav className="sticky top-0 z-50 backdrop-blur-2xl bg-black/60 border-b border-white/5">
-          <div className="max-w-6xl mx-auto px-6 py-4">
-            <div className="flex items-center justify-between">
-              <Link href="/" className="font-semibold text-xl tracking-tight hover:text-gray-300 transition-colors">
-                Toolverse
-              </Link>
-              <Link
-                href="/"
-                className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                All Tools
-              </Link>
-            </div>
-          </div>
-        </nav>
+        <SiteHeader />
 
         {/* Tool Header */}
         <div className="pt-16 pb-10 px-6">
@@ -177,8 +146,7 @@ export default function ToolLayout({
           <div className="max-w-6xl mx-auto flex items-center justify-between text-sm text-gray-500">
             <span>© 2026 Toolverse</span>
             <div className="flex gap-6">
-              <Link href="/" className="hover:text-white transition-colors">All Tools</Link>
-              <Link href="#" className="hover:text-white transition-colors">Privacy</Link>
+              <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
             </div>
           </div>
         </footer>

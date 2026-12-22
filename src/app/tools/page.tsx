@@ -1,5 +1,7 @@
 'use client';
 
+import SiteHeader from '@/components/SiteHeader';
+
 import { useState, useRef, MouseEvent } from 'react';
 import Link from 'next/link';
 
@@ -21,7 +23,7 @@ function SpotlightCard({ children, className = '' }: { children: React.ReactNode
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setOpacity(1)}
       onMouseLeave={() => setOpacity(0)}
-      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.03] to-transparent backdrop-blur-sm transition-all duration-300 ${className}`}
+      className={`relative overflow-hidden rounded-2xl brand-card border backdrop-blur-sm transition-all duration-300 ${className}`}
     >
       <div
         className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-500"
@@ -37,20 +39,19 @@ function SpotlightCard({ children, className = '' }: { children: React.ReactNode
 
 import { allTools } from '@/config/tools';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect } from 'react';
+import { Suspense } from 'react';
 
 function ToolsContent() {
   const searchParams = useSearchParams();
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-
-  useEffect(() => {
-    const defaultCategory = searchParams.get('category');
-    if (defaultCategory && Object.keys(allTools).includes(defaultCategory)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSelectedCategory(defaultCategory);
-    }
-  }, [searchParams]);
+  const categoryParam = searchParams.get('category');
+  const selectedCategory = categoryParam && Object.hasOwn(allTools, categoryParam) ? categoryParam : null;
+  const setSelectedCategory = (category: string | null) => {
+    const params = new URLSearchParams(searchParams);
+    if (category) params.set('category', category);
+    else params.delete('category');
+    window.history.pushState(null, '', params.size ? '/tools?' + params : '/tools');
+  };
 
   const totalTools = Object.values(allTools).reduce((acc, cat) => acc + cat.tools.length, 0);
 
@@ -66,8 +67,8 @@ function ToolsContent() {
       categoryName,
       ...category,
       tools: category.tools.filter(tool => {
-        const matchesSearch = tool.name.toLowerCase().includes(search.toLowerCase()) ||
-          tool.desc.toLowerCase().includes(search.toLowerCase());
+        const matchesSearch = tool.name.toLowerCase().includes(search.trim().toLowerCase()) ||
+          tool.desc.toLowerCase().includes(search.trim().toLowerCase());
         return matchesSearch;
       })
     })).filter(cat => cat.tools.length > 0);
@@ -77,37 +78,13 @@ function ToolsContent() {
   const visibleToolsCount = filteredCategories.reduce((acc, cat) => acc + cat.tools.length, 0);
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      {/* Gradient Background */}
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-900 via-black to-black">
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-500/5 rounded-full blur-[150px]" />
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-[150px]" />
-      </div>
-
-      {/* Content */}
+    <div className="min-h-screen bg-background text-white">
+      <div className="site-backdrop" aria-hidden="true" />
       <div className="relative z-10">
-        {/* Navigation */}
-        <nav className="sticky top-0 z-50 backdrop-blur-2xl bg-black/60 border-b border-white/5">
-          <div className="max-w-7xl mx-auto px-6 py-4">
-            <div className="flex items-center justify-between">
-              <Link href="/" className="font-bold text-2xl tracking-tight hover:text-gray-300 transition-colors">
-                Toolverse
-              </Link>
-              <Link
-                href="/"
-                className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 rounded-xl text-sm text-gray-300 hover:text-white transition-all"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                </svg>
-                Home
-              </Link>
-            </div>
-          </div>
-        </nav>
+        <SiteHeader directory />
 
         {/* Hero Header */}
-        <section className="pt-16 pb-12 px-6">
+        <section className="pt-10 pb-8 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="max-w-3xl">
               <span className="px-3 py-1 bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-400 text-xs font-medium rounded-full border border-purple-500/20 mb-4 inline-block">
@@ -124,7 +101,7 @@ function ToolsContent() {
         </section>
 
         {/* Search & Filters - Sticky */}
-        <section className="sticky top-[65px] z-40 bg-black/80 backdrop-blur-2xl border-b border-white/5 py-4 px-6">
+        <section className="sticky top-[65px] z-40 bg-background/95 backdrop-blur-2xl border-b border-white/5 py-4 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col lg:flex-row gap-4">
               {/* Search Bar */}
@@ -157,7 +134,7 @@ function ToolsContent() {
               <button
                 onClick={() => setSelectedCategory(null)}
                 className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all ${!selectedCategory
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/20'
+                    ? 'brand-action'
                     : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/5'
                   }`}
               >
@@ -168,7 +145,7 @@ function ToolsContent() {
                   key={cat}
                   onClick={() => setSelectedCategory(selectedCategory === cat ? null : cat)}
                   className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${selectedCategory === cat
-                      ? `bg-gradient-to-r ${data.gradient} text-white shadow-lg`
+                      ? `brand-action`
                       : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/5'
                     }`}
                 >
@@ -193,7 +170,7 @@ function ToolsContent() {
                 {(search || selectedCategory) && (
                   <button
                     onClick={() => { setSearch(''); setSelectedCategory(null); }}
-                    className="text-sm text-gray-500 hover:text-white transition-colors flex items-center gap-1"
+                    className="text-sm text-gray-400 hover:text-white transition-colors flex items-center gap-1"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -211,18 +188,18 @@ function ToolsContent() {
           <div className="max-w-7xl mx-auto">
             {filteredCategories.length > 0 ? (
               <div className="space-y-16">
-                {filteredCategories.map(({ categoryName, icon, gradient, desc, tools }) => (
+                {filteredCategories.map(({ categoryName, icon, desc, tools }) => (
                   <div key={categoryName}>
                     {/* Category Header */}
                     <div className="flex items-start gap-4 mb-6">
-                      <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${gradient} flex items-center justify-center text-xl shadow-lg`}>
+                      <div className={`w-12 h-12 rounded-2xl brand-tile flex items-center justify-center text-xl shadow-lg`}>
                         {icon}
                       </div>
                       <div className="flex-1">
                         <h2 className="text-2xl font-bold text-white">{categoryName}</h2>
                         <p className="text-sm text-gray-400 mt-1">{desc}</p>
                       </div>
-                      <span className="text-sm text-gray-500 bg-white/5 px-3 py-1 rounded-full">
+                      <span className="text-sm text-gray-400 bg-white/5 px-3 py-1 rounded-full">
                         {tools.length} tools
                       </span>
                     </div>
@@ -237,12 +214,12 @@ function ToolsContent() {
                           <SpotlightCard className="group h-full hover:border-white/20 hover:scale-[1.02]">
                             <div className="p-5">
                               <div className="flex items-start justify-between mb-3">
-                                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all`}>
+                                <div className={`w-10 h-10 rounded-xl brand-tile flex items-center justify-center text-sm opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all`}>
                                   {icon}
                                 </div>
                               </div>
                               <h3 className="font-semibold text-white mb-1 group-hover:text-purple-300 transition-colors">{tool.name}</h3>
-                              <p className="text-sm text-gray-500">{tool.desc}</p>
+                              <p className="text-sm text-gray-400">{tool.desc}</p>
                             </div>
                           </SpotlightCard>
                         </Link>
@@ -280,13 +257,10 @@ function ToolsContent() {
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
               <div>
                 <div className="font-bold text-xl mb-1">Toolverse</div>
-                <p className="text-sm text-gray-500">Free online tools for everyone</p>
+                <p className="text-sm text-gray-400">Free online tools for everyone</p>
               </div>
               <div className="flex items-center gap-6 text-sm text-gray-400">
                 <Link href="/" className="hover:text-white transition-colors">Home</Link>
-                <Link href="#" className="hover:text-white transition-colors">Privacy</Link>
-                <Link href="#" className="hover:text-white transition-colors">Terms</Link>
-                <Link href="#" className="hover:text-white transition-colors">Contact</Link>
               </div>
             </div>
             <div className="mt-8 pt-8 border-t border-white/5 text-center text-sm text-gray-600">
@@ -302,7 +276,7 @@ function ToolsContent() {
 export default function ToolsPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+      <div className="min-h-screen bg-background text-white flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
       </div>
     }>

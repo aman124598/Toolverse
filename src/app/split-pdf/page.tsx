@@ -43,20 +43,8 @@ export default function SplitPdfPage() {
   const splitPdf = async () => {
     if (!file) return;
 
-    let ranges = '';
-    if (splitMode === 'range' || splitMode === 'extract') {
-      ranges = rangeInput;
-    } else if (splitMode === 'every') {
-      // Generate ranges for splitting every N pages
-      const rangeArray = [];
-      for (let i = 1; i <= pageCount; i += everyN) {
-        const end = Math.min(i + everyN - 1, pageCount);
-        rangeArray.push(`${i}-${end}`);
-      }
-      ranges = rangeArray[0]; // For now, download just the first chunk
-    }
-
-    if (!ranges) {
+    const ranges = rangeInput.trim();
+    if (splitMode !== 'every' && !ranges) {
       setError('Please specify which pages to extract');
       return;
     }
@@ -69,6 +57,10 @@ export default function SplitPdfPage() {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('ranges', ranges);
+      if (splitMode === 'every') {
+        formData.append('mode', 'every-n');
+        formData.append('everyN', String(everyN));
+      }
 
       setProgress(40);
 
@@ -89,7 +81,7 @@ export default function SplitPdfPage() {
       setProgress(90);
 
       // Download the split PDF
-      await Mobile.saveFile(blob, `split_${file.name}`);
+      await Mobile.saveFile(blob, splitMode === 'every' ? `split_${file.name.slice(0, -4)}.zip` : `split_${file.name}`);
 
       setProgress(100);
       setResult(true);
@@ -161,7 +153,7 @@ export default function SplitPdfPage() {
                   {[
                     { key: 'range', label: 'By Range', desc: 'e.g., 1-5, 8, 10' },
                     { key: 'extract', label: 'Extract Pages', desc: 'Specific pages' },
-                    { key: 'every', label: 'Every N Pages', desc: 'Split evenly' },
+                    { key: 'every', label: 'Every N Pages', desc: 'Download all parts as ZIP' },
                   ].map((opt) => (
                     <button
                       key={opt.key}

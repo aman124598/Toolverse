@@ -1,3 +1,5 @@
+import { selectedPages } from '@/lib/pdf-pages';
+import { PDFParse } from 'pdf-parse';
 import { NextRequest, NextResponse } from 'next/server';
 import { PDFDocument } from 'pdf-lib';
 
@@ -34,7 +36,7 @@ export async function POST(request: NextRequest) {
 
     try {
       // Load PDF with pdf-lib to get metadata
-      const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const pdfDoc = await PDFDocument.load(arrayBuffer);
       numPages = pdfDoc.getPageCount();
 
       // Gather page dimensions
@@ -59,43 +61,22 @@ export async function POST(request: NextRequest) {
         ModificationDate: pdfDoc.getModificationDate()?.toISOString() || '',
       };
 
-      // Extract text using pdf-parse
+      const partial = pageRange.trim() && pageRange.trim() !== 'all'
+        ? selectedPages(pageRange, numPages) : undefined;
+      if (partial && !partial.length) {
+        return NextResponse.json({ error: 'Invalid page range.' }, { status: 400 });
+      }
+      const parser = new PDFParse({ data: new Uint8Array(arrayBuffer) });
       try {
-        const buffer = Buffer.from(arrayBuffer);
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const pdfParse = require('pdf-parse');
-
-        // Configure extraction options
-        const parseOptions: Record<string, unknown> = {};
-
-        // If page range is specified, we'll extract and then filter
-        const data = await pdfParse(buffer, parseOptions);
-        text = data.text || '';
-
-        // If page range specified, try to get just those pages
-        if (pageRange && pageRange !== 'all') {
-          const requestedPages = parsePageRanges(pageRange, numPages);
-          if (requestedPages.length > 0 && requestedPages.length < numPages) {
-            // pdf-parse doesn't support page ranges well, so note it in output
-            text = `[Extracted from all ${numPages} pages - page-specific extraction not available with this method]\n\n${text}`;
-          }
-        }
-      } catch (parseError) {
-        console.error('pdf-parse error:', parseError);
-        // Provide fallback text with document info
-        text = [
-          info.Title || file.name,
-          '',
-          `This PDF document has ${numPages} page${numPages > 1 ? 's' : ''}.`,
-          '',
-          `Author: ${info.Author || 'Not specified'}`,
-          `Subject: ${info.Subject || 'Not specified'}`,
-          `Creator: ${info.Creator || 'Not specified'}`,
-          '',
-          'Note: Text extraction was not possible for this PDF.',
-          'The document may contain scanned images or use non-standard encoding.',
-          'Consider using the PDF to OCR tool for scanned documents.',
-        ].join('\n');
+        const result = await parser.getText({ partial });
+        text = result.pages.map(page => page.text.trim()).join('\n\n');
+      } finally {
+        await parser.destroy();
+      }
+      if (!text.trim()) {
+        return NextResponse.json({
+          error: 'No selectable text found. Scanned pages need OCR before conversion.',
+        }, { status: 422 });
       }
 
       // Calculate statistics
@@ -105,7 +86,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        text: trimmedText || `[No text content found in PDF - ${numPages} pages]`,
+        text: trimmedText,
         numPages,
         info,
         stats: {
@@ -133,31 +114,6 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
-
-function parsePageRanges(rangeStr: string, totalPages: number): number[] {
-  const pages: Set<number> = new Set();
-  const parts = rangeStr.split(',').map(r => r.trim()).filter(Boolean);
-
-  for (const part of parts) {
-    if (part.includes('-')) {
-      const [startStr, endStr] = part.split('-').map(n => n.trim());
-      const start = parseInt(startStr);
-      const end = endStr.toLowerCase() === 'end' ? totalPages : parseInt(endStr);
-      if (!isNaN(start) && !isNaN(end)) {
-        for (let i = Math.max(1, start); i <= Math.min(end, totalPages); i++) {
-          pages.add(i);
-        }
-      }
-    } else {
-      const num = parseInt(part);
-      if (!isNaN(num) && num >= 1 && num <= totalPages) {
-        pages.add(num);
-      }
-    }
-  }
-
-  return Array.from(pages).sort((a, b) => a - b);
 }
 
 function formatFileSize(bytes: number): string {

@@ -9,16 +9,16 @@ export default function RemoveExtraSpacesPage() {
   const [text, setText] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const copyToClipboard = () => {
+  const copyToClipboard = async () => {
     if (text) {
-      void Mobile.copyText(text);
+      if (!(await Mobile.copyText(text))) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
   };
 
   const removeExtraSpaces = () => {
-    setText(text.replace(/\s+/g, ' ').trim());
+    setText(text.replace(/[^\S\r\n]+/g, ' ').replace(/ *\r?\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim());
   };
 
   return (

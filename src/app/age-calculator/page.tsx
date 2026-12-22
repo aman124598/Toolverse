@@ -6,7 +6,7 @@ import { StitchContainer, StitchButton } from '@/components/StitchComponents';
 
 export default function AgeCalculatorPage() {
   const [dob, setDob] = useState('');
-  const [targetDate, setTargetDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [targetDate, setTargetDate] = useState(() => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
   const [result, setResult] = useState<{ years: number; months: number; days: number; totalDays: number } | null>(null);
 
   const calculateAge = () => {
@@ -20,20 +20,19 @@ export default function AgeCalculatorPage() {
       return;
     }
 
-    let years = target.getFullYear() - birth.getFullYear();
-    let months = target.getMonth() - birth.getMonth();
-    let days = target.getDate() - birth.getDate();
-
-    if (days < 0) {
-      months--;
-      const prevMonth = new Date(target.getFullYear(), target.getMonth(), 0);
-      days += prevMonth.getDate();
-    }
-    
-    if (months < 0) {
-      years--;
-      months += 12;
-    }
+    // Anchor each anniversary to the last available day in shorter months.
+    let elapsed = (target.getUTCFullYear() - birth.getUTCFullYear()) * 12
+      + target.getUTCMonth() - birth.getUTCMonth();
+    const anniversary = (months: number) => {
+      const date = new Date(birth);
+      date.setUTCMonth(birth.getUTCMonth() + months + 1, 0);
+      date.setUTCDate(Math.min(date.getUTCDate(), birth.getUTCDate()));
+      return date.getTime();
+    };
+    if (anniversary(elapsed) > target.getTime()) elapsed--;
+    const years = Math.floor(elapsed / 12);
+    const months = elapsed % 12;
+    const days = (target.getTime() - anniversary(elapsed)) / 86400000;
 
     const diffTime = Math.abs(target.getTime() - birth.getTime());
     const totalDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -55,7 +54,7 @@ export default function AgeCalculatorPage() {
             <input 
               type="date" 
               value={dob} 
-              onChange={(e) => setDob(e.target.value)}
+              onChange={(e) => { setDob(e.target.value); setResult(null); }}
               className="w-full px-5 py-4 bg-black/40 border border-white/10 rounded-xl text-white focus:outline-none focus:border-rose-500/50 transition-colors filter-[color-scheme:dark]"
             />
           </StitchContainer>
@@ -65,7 +64,7 @@ export default function AgeCalculatorPage() {
             <input 
               type="date" 
               value={targetDate} 
-              onChange={(e) => setTargetDate(e.target.value)}
+              onChange={(e) => { setTargetDate(e.target.value); setResult(null); }}
               className="w-full px-5 py-4 bg-black/40 border border-white/10 rounded-xl text-white focus:outline-none focus:border-rose-500/50 transition-colors filter-[color-scheme:dark]"
             />
           </StitchContainer>

@@ -1,5 +1,7 @@
 'use client';
 
+import SiteHeader from '@/components/SiteHeader';
+
 import { useState } from 'react';
 
 type BmiUnit = 'metric' | 'imperial';
@@ -28,14 +30,14 @@ export default function BmiCalculatorPage() {
     if (unit === 'metric') {
       const w = parseFloat(weight);
       const h = parseFloat(height) / 100; // cm to m
-      if (!w || !h) return;
+      if (!(w > 0 && h > 0)) return;
       bmi = w / (h * h);
     } else {
       const w = parseFloat(weight);
       const ft = parseFloat(heightFt) || 0;
       const inches = parseFloat(heightIn) || 0;
       const totalInches = (ft * 12) + inches;
-      if (!w || !totalInches) return;
+      if (!(w > 0 && totalInches > 0 && ft >= 0 && inches >= 0)) return;
       bmi = (w / (totalInches * totalInches)) * 703;
     }
 
@@ -72,7 +74,8 @@ export default function BmiCalculatorPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-background text-white">
+      <SiteHeader />
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         {/* Hero */}
         <div className="text-center mb-12">
@@ -115,7 +118,7 @@ export default function BmiCalculatorPage() {
               <input
                 type="number"
                 value={weight}
-                onChange={(e) => setWeight(e.target.value)}
+                onChange={(e) => { setWeight(e.target.value); setResult(null); }}
                 placeholder={unit === 'metric' ? 'e.g., 70' : 'e.g., 154'}
                 className="w-full px-5 py-4 border-2 border-gray-200 dark:border-gray-600 rounded-2xl text-xl
                          focus:outline-none focus:ring-4 focus:ring-green-500/30 focus:border-green-500
@@ -132,7 +135,7 @@ export default function BmiCalculatorPage() {
                 <input
                   type="number"
                   value={height}
-                  onChange={(e) => setHeight(e.target.value)}
+                  onChange={(e) => { setHeight(e.target.value); setResult(null); }}
                   placeholder="e.g., 175"
                   className="w-full px-5 py-4 border-2 border-gray-200 dark:border-gray-600 rounded-2xl text-xl
                            focus:outline-none focus:ring-4 focus:ring-green-500/30 focus:border-green-500
@@ -143,7 +146,7 @@ export default function BmiCalculatorPage() {
                   <input
                     type="number"
                     value={heightFt}
-                    onChange={(e) => setHeightFt(e.target.value)}
+                    onChange={(e) => { setHeightFt(e.target.value); setResult(null); }}
                     placeholder="ft"
                     className="w-1/2 px-5 py-4 border-2 border-gray-200 dark:border-gray-600 rounded-2xl text-xl
                              focus:outline-none focus:ring-4 focus:ring-green-500/30 focus:border-green-500
@@ -152,7 +155,7 @@ export default function BmiCalculatorPage() {
                   <input
                     type="number"
                     value={heightIn}
-                    onChange={(e) => setHeightIn(e.target.value)}
+                    onChange={(e) => { setHeightIn(e.target.value); setResult(null); }}
                     placeholder="in"
                     className="w-1/2 px-5 py-4 border-2 border-gray-200 dark:border-gray-600 rounded-2xl text-xl
                              focus:outline-none focus:ring-4 focus:ring-green-500/30 focus:border-green-500

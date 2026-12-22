@@ -6,21 +6,21 @@ import ToolLayout, { Icons } from '@/components/ToolLayout';
 export default function EmiCalculatorPage() {
   const [principal, setPrincipal] = useState('1000000');
   const [rate, setRate] = useState('8.5');
-  const [tenure, setTenure] = useState('20');
+  const [N, setMonths] = useState(240);
   const [tenureType, setTenureType] = useState<'months' | 'years'>('years');
   const [showSchedule, setShowSchedule] = useState(false);
 
   const P = parseFloat(principal) || 0;
   const annualRate = parseFloat(rate) || 0;
   const R = annualRate / 12 / 100;
-  const N = tenureType === 'years' ? (parseFloat(tenure) || 0) * 12 : (parseFloat(tenure) || 0);
+  const tenure = tenureType === 'years' ? Number((N / 12).toFixed(2)) : N;
 
   let emi = 0;
   let totalAmount = 0;
   let totalInterest = 0;
 
-  if (P > 0 && R > 0 && N > 0) {
-    emi = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+  if (P > 0 && R >= 0 && N > 0) {
+    emi = R === 0 ? P / N : (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
     totalAmount = emi * N;
     totalInterest = totalAmount - P;
   }
@@ -100,7 +100,7 @@ export default function EmiCalculatorPage() {
             </div>
             <input
               type="range"
-              min="5"
+              min="0"
               max="20"
               step="0.1"
               value={rate}
@@ -132,7 +132,10 @@ export default function EmiCalculatorPage() {
                   {(['years', 'months'] as const).map((type) => (
                     <button
                       key={type}
-                      onClick={() => setTenureType(type)}
+                      onClick={() => {
+                        if (type === tenureType) return;
+                        setTenureType(type);
+                      }}
                       className={`px-3 py-1 rounded-md text-xs transition-all ${
                         tenureType === type ? 'bg-emerald-500 text-black' : 'text-gray-400'
                       }`}
@@ -146,9 +149,10 @@ export default function EmiCalculatorPage() {
             <input
               type="range"
               min="1"
-              max={tenureType === 'years' ? '30' : '360'}
-              value={tenure}
-              onChange={(e) => setTenure(e.target.value)}
+              max="360"
+              aria-label="Loan tenure in months"
+              value={N}
+              onChange={(e) => setMonths(Number(e.target.value))}
               className="w-full accent-emerald-500 mb-3"
             />
             {tenureType === 'years' && (
@@ -156,9 +160,9 @@ export default function EmiCalculatorPage() {
                 {quickTenures.map((t) => (
                   <button
                     key={t}
-                    onClick={() => setTenure(String(t))}
+                    onClick={() => setMonths(t * 12)}
                     className={`flex-1 py-2 rounded-lg text-xs transition-all ${
-                      parseFloat(tenure) === t ? 'bg-emerald-500 text-black' : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                      N === t * 12 ? 'bg-emerald-500 text-black' : 'bg-white/5 text-gray-400 hover:bg-white/10'
                     }`}
                   >
                     {t}Y

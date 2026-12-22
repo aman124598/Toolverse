@@ -9,20 +9,20 @@ export default function ReverseTextPage() {
   const [text, setText] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const copyToClipboard = () => {
+  const copyToClipboard = async () => {
     if (text) {
-      void Mobile.copyText(text);
+      if (!(await Mobile.copyText(text))) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
   };
 
   const reverseCharacters = () => {
-    setText(text.split('').reverse().join(''));
+    setText(Array.from(new Intl.Segmenter().segment(text), part => part.segment).reverse().join(''));
   };
 
   const reverseWords = () => {
-    setText(text.split(' ').reverse().join(' '));
+    setText(text.split(/(\s+)/).reverse().join(''));
   };
 
   const reverseLines = () => {

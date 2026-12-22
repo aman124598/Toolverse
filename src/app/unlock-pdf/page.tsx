@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import ToolLayout from '@/components/ToolLayout';
 import { StitchContainer, StitchDropzone, StitchButton } from '@/components/StitchComponents';
 
@@ -10,6 +10,10 @@ export default function UnlockPdfPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [result, setResult] = useState<{ url: string; fileName: string } | null>(null);
+  useEffect(() => {
+    if (result) return () => URL.revokeObjectURL(result.url);
+  }, [result]);
+
   const [error, setError] = useState<string | null>(null);
 
   const handleFileDrop = useCallback((e: React.DragEvent) => {
@@ -234,10 +238,14 @@ export default function UnlockPdfPage() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-emerald-400 text-xl">PDF Unlocked!</h3>
-                    <p className="text-sm text-gray-400">Your restrictions are removed. File downloaded.</p>
+                    <p className="text-sm text-gray-400">Your document is ready to download.</p>
                   </div>
                 </div>
               </StitchContainer>
+
+              <a href={result.url} download={result.fileName} className="brand-action block py-4 text-center font-semibold">
+                Download PDF
+              </a>
 
               <button
                 onClick={() => { setFile(null); setResult(null); setPassword(''); }}

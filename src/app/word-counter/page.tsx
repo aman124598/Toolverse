@@ -7,12 +7,15 @@ import { StitchContainer } from '@/components/StitchComponents';
 export default function WordCounterPage() {
   const [text, setText] = useState('');
 
+  const segments = (granularity: Intl.SegmenterOptions['granularity']) =>
+    Array.from(new Intl.Segmenter(undefined, { granularity }).segment(text));
+  const characters = segments('grapheme');
   const stats = {
-    words: text.trim() ? text.trim().split(/\s+/).length : 0,
-    characters: text.length,
-    charactersNoSpaces: text.replace(/\s/g, '').length,
-    sentences: text.split(/[.!?]+/).filter(s => s.trim().length > 0).length,
-    paragraphs: text.split(/\n+/).filter(p => p.trim().length > 0).length,
+    words: segments('word').filter(item => item.isWordLike).length,
+    characters: characters.length,
+    charactersNoSpaces: characters.filter(item => item.segment.trim()).length,
+    sentences: segments('sentence').filter(item => /[\p{L}\p{N}]/u.test(item.segment)).length,
+    paragraphs: text.split(/\n+/).filter(p => p.trim()).length,
   };
 
   return (

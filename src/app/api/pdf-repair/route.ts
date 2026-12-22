@@ -26,14 +26,14 @@ export async function POST(request: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const originalSize = arrayBuffer.byteLength;
 
-    // Step 1: Try loading with lenient options
+    // Retry unreadable objects with the tolerant parser.
     let sourcePdf: PDFDocument;
     let loadMethod = 'standard';
     const issues: string[] = [];
 
     try {
       sourcePdf = await PDFDocument.load(arrayBuffer, {
-        ignoreEncryption: true,
+        throwOnInvalidObject: true,
         updateMetadata: false,
       });
       loadMethod = 'standard';
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
         // Convert to Uint8Array and try again
         const uint8Array = new Uint8Array(arrayBuffer);
         sourcePdf = await PDFDocument.load(uint8Array, {
-          ignoreEncryption: true,
+          ignoreEncryption: false,
           updateMetadata: false,
         });
         loadMethod = 'recovery';

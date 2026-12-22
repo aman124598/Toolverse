@@ -15,14 +15,14 @@ export default function AddWatermarkPage() {
   const [color, setColor] = useState('#888888');
   const [position, setPosition] = useState<'center' | 'diagonal'>('diagonal');
   const [processing, setProcessing] = useState(false);
-  const [result, setResult] = useState<{ url: string } | null>(null);
+  const [result, setResult] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFileDrop = useCallback((e: React.DragEvent) => {
     const droppedFile = e.dataTransfer.files[0];
     if (droppedFile?.type === 'application/pdf') {
       setFile(droppedFile);
-      setResult(null);
+      setResult(false);
       setError(null);
     } else {
       setError('Please drop a PDF file');
@@ -33,7 +33,7 @@ export default function AddWatermarkPage() {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       setFile(selectedFile);
-      setResult(null);
+      setResult(false);
       setError(null);
     }
   };
@@ -87,9 +87,8 @@ export default function AddWatermarkPage() {
 
       pdf.setProducer('Toolverse Watermark Tool');
       const blob = new Blob([new Uint8Array(await pdf.save())], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      setResult({ url });
       await Mobile.saveFile(blob, `watermarked_${file.name}`);
+      setResult(true);
 
     } catch (err) {
       console.error(err);
@@ -130,7 +129,7 @@ export default function AddWatermarkPage() {
                 </div>
               </div>
               <button
-                onClick={() => { setFile(null); setResult(null); }}
+                onClick={() => { setFile(null); setResult(false); }}
                 className="p-2 hover:bg-white/10 rounded-xl transition-colors"
               >
                 <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -265,7 +264,7 @@ export default function AddWatermarkPage() {
               <div><h3 className="font-semibold text-emerald-400">Watermark Added Successfully!</h3><p className="text-sm text-gray-400">Your stamped PDF has been automatically downloaded.</p></div>
             </div>
           </StitchContainer>
-          <button onClick={() => { setFile(null); setResult(null); }} className="w-full py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-gray-300 font-medium transition-all">Watermark Another Document</button>
+          <button onClick={() => { setFile(null); setResult(false); }} className="w-full py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-gray-300 font-medium transition-all">Watermark Another Document</button>
         </div>
       )}
     </ToolLayout>

@@ -13,17 +13,17 @@ export default function TextToSlugPage() {
   const handleConvert = () => {
     const slug = input
       .toLowerCase()
-      .trim()
-      .replace(/[^\w\s-]/g, '')
-      .replace(/[\s_-]+/g, '-')
+      .normalize('NFC')
+      .replace(/['\u2019]/g, '')
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
       .replace(/^-+|-+$/g, '');
     setOutput(slug);
     setCopied(false);
   };
 
-  const copyToClipboard = () => {
+  const copyToClipboard = async () => {
     if (output) {
-      void Mobile.copyText(output);
+      if (!(await Mobile.copyText(output))) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -41,7 +41,7 @@ export default function TextToSlugPage() {
           <label className="block text-sm text-gray-400 mb-3">Input Text</label>
           <textarea
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => { setInput(e.target.value); setOutput(''); }}
             placeholder="Enter text to convert to slug... e.g. 'Hello World! Awesome'"
             className="w-full h-32 px-5 py-4 bg-black/40 border border-white/10 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 transition-colors resize-none"
           />

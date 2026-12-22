@@ -53,9 +53,20 @@ export default function SimpleCalculatorPage() {
     setWaitingForOperand(false);
   };
 
+  const showError = () => {
+    clear();
+    setDisplay('Error');
+    setWaitingForOperand(true);
+  };
+
   const performOperation = (nextOperation: string) => {
     const inputValue = parseFloat(display);
 
+    if (!Number.isFinite(inputValue)) return;
+    if (waitingForOperand && operation) {
+      setOperation(nextOperation);
+      return;
+    }
     if (previousValue === null) {
       setPreviousValue(inputValue);
     } else if (operation) {
@@ -66,10 +77,11 @@ export default function SimpleCalculatorPage() {
         case '+': result = currentValue + inputValue; break;
         case '−': result = currentValue - inputValue; break;
         case '×': result = currentValue * inputValue; break;
-        case '÷': result = inputValue !== 0 ? currentValue / inputValue : 0; break;
+        case '÷': result = inputValue !== 0 ? currentValue / inputValue : NaN; break;
         default: result = inputValue;
       }
 
+      if (!Number.isFinite(result)) return showError();
       setDisplay(String(result));
       setPreviousValue(result);
     }
@@ -88,9 +100,10 @@ export default function SimpleCalculatorPage() {
       case '+': result = previousValue + inputValue; break;
       case '−': result = previousValue - inputValue; break;
       case '×': result = previousValue * inputValue; break;
-      case '÷': result = inputValue !== 0 ? previousValue / inputValue : 0; break;
+      case '÷': result = inputValue !== 0 ? previousValue / inputValue : NaN; break;
     }
 
+    if (!Number.isFinite(result)) return showError();
     const historyEntry = `${previousValue} ${operation} ${inputValue} = ${result}`;
     setHistory(prev => [historyEntry, ...prev.slice(0, 9)]);
 
@@ -101,14 +114,17 @@ export default function SimpleCalculatorPage() {
   };
 
   const toggleSign = () => {
+    if (display === 'Error') return clear();
     setDisplay(String(parseFloat(display) * -1));
   };
 
   const percentage = () => {
+    if (display === 'Error') return clear();
     setDisplay(String(parseFloat(display) / 100));
   };
 
   const backspace = () => {
+    if (display === 'Error') return clear();
     if (display.length > 1) {
       setDisplay(display.slice(0, -1));
     } else {
@@ -130,7 +146,7 @@ export default function SimpleCalculatorPage() {
             {previousValue !== null && `${previousValue} ${operation || ''}`}
           </div>
           <div className="text-5xl font-light text-right text-white truncate font-mono tracking-wider">
-            {parseFloat(display).toLocaleString('en-US', { maximumFractionDigits: 10 })}
+            {display}
           </div>
         </div>
 

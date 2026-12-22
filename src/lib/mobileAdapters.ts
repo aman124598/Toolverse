@@ -1,9 +1,11 @@
+import { Capacitor } from '@capacitor/core';
+
 // Helpers to provide a unified mobile/native API surface.
 // When running inside a Capacitor app these use native plugins;
 // otherwise they fall back to browser APIs.
 
 export function isCapacitor(): boolean {
-  return typeof (globalThis as Record<string, unknown>).Capacitor !== 'undefined';
+  return Capacitor.isNativePlatform();
 }
 
 async function blobToBase64(data: Blob | Uint8Array | ArrayBuffer): Promise<string> {
@@ -20,26 +22,35 @@ async function blobToBase64(data: Blob | Uint8Array | ArrayBuffer): Promise<stri
   });
 }
 
-export async function copyText(text: string): Promise<void> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     if (isCapacitor()) {
       const { Clipboard } = await import('@capacitor/clipboard');
       await Clipboard.write({ string: text });
-      return;
+      return true;
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
-      return;
+      return true;
     }
+    const previous = document.activeElement;
     const ta = document.createElement('textarea');
     ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
     document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-  } catch (e) {
-    console.warn('copyText failed', e);
+    try {
+      ta.select();
+      if (document.execCommand('copy')) return true;
+    } finally {
+      ta.remove();
+      if (previous instanceof HTMLElement) previous.focus();
+    }
+  } catch {
+    // Permission denied or clipboard unavailable.
   }
+  window.alert('Clipboard unavailable. Select the result and copy it manually.');
+  return false;
 }
 
 export async function storageSet(key: string, value: string): Promise<void> {
@@ -61,28 +72,28 @@ export async function storageGet(key: string): Promise<string | null> {
 }
 
 export async function saveFile(data: Blob | Uint8Array | ArrayBuffer, filename: string): Promise<void> {
-  try {
-    if (isCapacitor()) {
-      const base64 = await blobToBase64(data);
-      const { Filesystem, Directory } = await import('@capacitor/filesystem');
-      const { Share } = await import('@capacitor/share');
-      const path = `${filename}`;
-      await Filesystem.writeFile({ path, data: base64, directory: Directory.Documents });
-      await Share.share({ title: filename, text: filename, url: path });
-      return;
-    }
+  if (isCapacitor()) {
+    const base64 = await blobToBase64(data);
+    const { Filesystem, Directory } = await import('@capacitor/filesystem');
+    const { Share } = await import('@capacitor/share');
+    const { uri } = await Filesystem.writeFile({
+      path: filename, data: base64, directory: Directory.Cache,
+    });
+    await Share.share({ title: filename, files: [uri] });
+    return;
+  }
 
-    const blob = data instanceof Blob ? data : new Blob([data as BlobPart]);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  } catch (e) {
-    console.warn('saveFile failed', e);
+  const blob = data instanceof Blob ? data : new Blob([data as BlobPart]);
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 }
 

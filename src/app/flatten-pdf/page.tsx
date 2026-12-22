@@ -74,7 +74,7 @@ export default function FlattenPdfPage() {
   return (
     <ToolLayout
       title="Flatten PDF"
-      description="Merge form fields, layers, and annotations into a single static layer"
+      description="Turn filled PDF form fields into permanent page content"
       icon={
         <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
@@ -95,7 +95,7 @@ export default function FlattenPdfPage() {
             }}
             accept=".pdf,application/pdf"
             title="Drop your PDF here"
-            subtitle="to merge all layers"
+            subtitle="to flatten interactive form fields"
           />
           <StitchContainer className="bg-gradient-to-br from-indigo-500/5 to-blue-500/5 border-indigo-500/20 max-w-2xl mx-auto">
             <h4 className="font-semibold text-indigo-400 mb-3 text-sm flex items-center gap-2">
@@ -109,15 +109,15 @@ export default function FlattenPdfPage() {
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 flex-shrink-0" />
-                Combines annotations with the page
+                Keeps filled values visible
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 flex-shrink-0" />
-                Flattens transparency and layers
+                Leaves other annotations and layers unchanged
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 flex-shrink-0" />
-                Creates a simpler, more compatible PDF
+                Use a copy if you need to edit the form again
               </div>
             </div>
           </StitchContainer>
@@ -156,7 +156,7 @@ export default function FlattenPdfPage() {
                   <div className="w-5 h-5 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
                 </div>
                 <div>
-                  <p className="font-medium text-white">Flattening Layers...</p>
+                  <p className="font-medium text-white">Flattening Form Fields...</p>
                   <p className="text-sm text-gray-400">{progress}% complete</p>
                 </div>
               </div>
@@ -218,7 +218,7 @@ export default function FlattenPdfPage() {
               </svg>
             }
           >
-            Merge & Flatten Layers
+            Flatten Form Fields
           </StitchButton>
         </div>
       )}

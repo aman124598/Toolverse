@@ -14,7 +14,7 @@ export default function AddPageNumberPage() {
   const [fontSize, setFontSize] = useState(12);
   const [startFrom, setStartFrom] = useState(1);
   const [processing, setProcessing] = useState(false);
-  const [result, setResult] = useState<{ url: string } | null>(null);
+  const [result, setResult] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadPdf = async (pdfFile: File) => {
@@ -22,7 +22,7 @@ export default function AddPageNumberPage() {
       const pdf = await PDFDocument.load(await pdfFile.arrayBuffer());
       setPageCount(pdf.getPageCount());
       setFile(pdfFile);
-      setResult(null);
+      setResult(false);
       setError(null);
     } catch { setError('Failed to load PDF. Might be encrypted.'); }
   };
@@ -69,8 +69,8 @@ export default function AddPageNumberPage() {
       pdf.setProducer('Toolverse Page Number Tool');
       const pdfBytes = await pdf.save();
       const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
-      setResult({ url: URL.createObjectURL(blob) });
       await Mobile.saveFile(blob, `numbered_${file.name}`);
+      setResult(true);
 
     } catch (err) {
       console.error(err);
@@ -121,7 +121,7 @@ export default function AddPageNumberPage() {
                 </div>
               </div>
               <button
-                onClick={() => { setFile(null); setResult(null); setPageCount(0); }}
+                onClick={() => { setFile(null); setResult(false); setPageCount(0); }}
                 className="p-2 hover:bg-white/10 rounded-xl transition-colors"
               >
                 <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -242,7 +242,7 @@ export default function AddPageNumberPage() {
               <div><h3 className="font-semibold text-emerald-400">Page Numbers Applied!</h3><p className="text-sm text-gray-400">Successfully paginated all {pageCount} pages format.</p></div>
             </div>
           </StitchContainer>
-          <button onClick={() => { setFile(null); setResult(null); setPageCount(0); }} className="w-full py-4 bg-white/5 hover:bg-white/10 rounded-2xl text-gray-300 font-medium transition-all border border-white/10">Number Another PDF</button>
+          <button onClick={() => { setFile(null); setResult(false); setPageCount(0); }} className="w-full py-4 bg-white/5 hover:bg-white/10 rounded-2xl text-gray-300 font-medium transition-all border border-white/10">Number Another PDF</button>
         </div>
       )}
     </ToolLayout>

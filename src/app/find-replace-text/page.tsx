@@ -1,5 +1,7 @@
 'use client';
 
+import SiteHeader from '@/components/SiteHeader';
+
 import { useState } from 'react';
 import Mobile from '@/lib/mobileAdapters';
 
@@ -11,31 +13,21 @@ export default function FindReplaceTextPage() {
   const [wholeWord, setWholeWord] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const getReplacedText = () => {
-    if (!find) return text;
-
-    let pattern = find;
-    if (wholeWord) {
-      pattern = `\\b${find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`;
-    } else {
-      pattern = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    const regex = new RegExp(pattern, caseSensitive ? 'g' : 'gi');
-    return text.replace(regex, replace);
-  };
-
-  const result = getReplacedText();
-  const matchCount = find ? (text.match(new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), caseSensitive ? 'g' : 'gi')) || []).length : 0;
+  const escaped = find.replace(/[.*+?^$()|[\]{}\\]/g, '\\$&');
+  const pattern = wholeWord ? '(?<![\\p{L}\\p{M}\\p{N}_])' + escaped + '(?![\\p{L}\\p{M}\\p{N}_])' : escaped;
+  const regex = new RegExp(pattern, caseSensitive ? 'gu' : 'giu');
+  const result = find ? text.replace(regex, () => replace) : text;
+  const matchCount = find ? text.match(regex)?.length ?? 0 : 0;
 
   const copy = async () => {
-    await Mobile.copyText(result);
+    if (!(await Mobile.copyText(result))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-background text-white">
+      <SiteHeader />
       <div className="max-w-5xl mx-auto px-6 py-20">
         <div className="text-center mb-12">
           <span className="text-6xl mb-6 inline-block">🔍</span>
@@ -89,7 +81,7 @@ export default function FindReplaceTextPage() {
               <span className="text-sm text-gray-400">Whole word only</span>
             </label>
             {find && (
-              <span className="text-sm text-blue-400">{matchCount} matches found</span>
+              <span className="text-sm text-blue-400">{matchCount} {matchCount === 1 ? 'match' : 'matches'} found</span>
             )}
           </div>
 

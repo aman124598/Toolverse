@@ -1,5 +1,7 @@
 'use client';
 
+import SiteHeader from '@/components/SiteHeader';
+
 import { useState } from 'react';
 
 export default function SipCalculatorPage() {
@@ -11,19 +13,18 @@ export default function SipCalculatorPage() {
   const r = (parseFloat(expectedReturn) || 0) / 12 / 100;
   const n = (parseFloat(timePeriod) || 0) * 12;
 
-  let futureValue = 0;
-  const totalInvested = P * n;
-  let totalReturns = 0;
-
-  if (P > 0 && r > 0 && n > 0) {
-    futureValue = P * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
-    totalReturns = futureValue - totalInvested;
-  }
+  const ready = monthlyInvestment !== '' && expectedReturn !== '' && timePeriod !== '';
+  const invalid = P < 0 || r < 0 || n < 0 || !Number.isSafeInteger(n);
+  const totalInvested = ready && !invalid ? P * n : 0;
+  const futureValue = !ready || invalid ? 0 : r === 0 ? totalInvested
+    : P * Math.expm1(n * Math.log1p(r)) / r * (1 + r);
+  const totalReturns = futureValue - totalInvested;
 
   const investedPercent = futureValue > 0 ? (totalInvested / futureValue) * 100 : 0;
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-background text-white">
+      <SiteHeader />
       <div className="max-w-4xl mx-auto px-6 py-20">
         <div className="text-center mb-12">
           <span className="text-6xl mb-6 inline-block">📈</span>
@@ -68,7 +69,11 @@ export default function SipCalculatorPage() {
               </div>
             </div>
 
-            {/* Results */}
+            {invalid || !Number.isFinite(futureValue) ? (
+              <p role="alert">Use non-negative values, a whole number of months and a smaller amount or rate if needed.</p>
+            ) : !ready ? (
+              <p className="text-gray-400">Enter all three values to estimate your investment.</p>
+            ) : (
             <div className="space-y-6">
               <div className="bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-2xl p-6 text-center">
                 <div className="text-sm text-gray-400 mb-1">Future Value</div>
@@ -100,6 +105,7 @@ export default function SipCalculatorPage() {
                 </div>
               )}
             </div>
+            )}
           </div>
         </div>
       </div>

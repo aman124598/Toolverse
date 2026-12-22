@@ -59,7 +59,7 @@ export default function CompressPdfPage() {
       setProgress(90);
 
       // Download the compressed PDF
-      await Mobile.saveFile(blob, `compressed_${file.name}`);
+      if (compressedSize < originalSize) await Mobile.saveFile(blob, `compressed_${file.name}`);
 
       setProgress(100);
       setResult({ originalSize, compressedSize, savings });
@@ -81,7 +81,7 @@ export default function CompressPdfPage() {
   return (
     <ToolLayout
       title="Compress PDF"
-      description="Reduce PDF file size while maintaining extreme quality"
+      description="Optimize PDF structure without resampling images"
       icon={Icons.compress}
       gradient="from-purple-500 to-pink-500"
     >
@@ -126,12 +126,12 @@ export default function CompressPdfPage() {
           {/* Quality Options */}
           {!result && !compressing && (
             <StitchContainer>
-              <h4 className="font-medium text-white mb-4">Compression Level</h4>
+              <h4 className="font-medium text-white mb-4">Document information to keep</h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {[
-                  { key: 'low', label: 'Maximum', desc: 'Smallest file' },
-                  { key: 'medium', label: 'Balanced', desc: 'Recommended' },
-                  { key: 'high', label: 'Quality', desc: 'Best quality' },
+                  { key: 'low', label: 'Minimal', desc: 'Clear info fields' },
+                  { key: 'medium', label: 'Basic', desc: 'Title and author' },
+                  { key: 'high', label: 'All', desc: 'Keep all fields' },
                 ].map((opt) => (
                   <button
                     key={opt.key}
@@ -187,7 +187,7 @@ export default function CompressPdfPage() {
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold text-emerald-400">Compression Complete!</h3>
-                    <p className="text-sm text-gray-400">Your PDF is now highly optimized</p>
+                    <p className="text-sm text-gray-400">{result.compressedSize < result.originalSize ? 'Downloaded a smaller PDF.' : 'No size reduction possible. The original file was kept.'}</p>
                   </div>
                 </div>
 

@@ -15,7 +15,7 @@ export const allTools = {
       { slug: 'lock-pdf', name: 'Lock PDF', desc: 'Password protect' },
       { slug: 'unlock-pdf', name: 'Unlock PDF', desc: 'Remove password' },
       { slug: 'pdf-metadata-editor', name: 'Metadata Editor', desc: 'Edit PDF info' },
-      { slug: 'flatten-pdf', name: 'Flatten PDF', desc: 'Flatten layers' },
+      { slug: 'flatten-pdf', name: 'Flatten PDF', desc: 'Flatten form fields' },
       { slug: 'repair-pdf', name: 'Repair PDF', desc: 'Fix corrupted PDF' },
     ]
   },

@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
       try {
         const arrayBuffer = await file.arrayBuffer();
         const sourcePdf = await PDFDocument.load(arrayBuffer, {
-          ignoreEncryption: true,
+          ignoreEncryption: false,
         });
         const pageCount = sourcePdf.getPageCount();
         const pages = await mergedPdf.copyPages(sourcePdf, sourcePdf.getPageIndices());

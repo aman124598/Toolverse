@@ -11,7 +11,7 @@ export default function DeletePdfPagesPage() {
   const [pageCount, setPageCount] = useState(0);
   const [selectedPages, setSelectedPages] = useState<Set<number>>(new Set());
   const [deleting, setDeleting] = useState(false);
-  const [result, setResult] = useState<{ url: string; pages: number } | null>(null);
+  const [result, setResult] = useState<{ pages: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadPdf = async (pdfFile: File) => {
@@ -103,10 +103,9 @@ export default function DeletePdfPagesPage() {
 
       const newBytes = await newPdfDoc.save();
       const blob = new Blob([new Uint8Array(newBytes)], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
       await Mobile.saveFile(blob, `deleted_${file.name}`);
 
-      setResult({ url, pages: pagesToKeep.length });
+      setResult({ pages: pagesToKeep.length });
     } catch (err) {
       console.error(err);
       setError('Failed to delete pages from PDF');

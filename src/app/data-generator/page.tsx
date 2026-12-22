@@ -1,5 +1,7 @@
 'use client';
 
+import SiteHeader from '@/components/SiteHeader';
+
 import { useState } from 'react';
 import Mobile from '@/lib/mobileAdapters';
 
@@ -15,7 +17,8 @@ interface FakeData {
 }
 
 export default function DataGeneratorPage() {
-  const [count, setCount] = useState(5);
+  const [count, setCount] = useState('5');
+  const validCount = Number.isInteger(Number(count)) && Number(count) >= 1 && Number(count) <= 50;
   const [data, setData] = useState<FakeData[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -49,7 +52,7 @@ export default function DataGeneratorPage() {
     });
 
     try {
-      await Mobile.copyText(text);
+      if (!(await Mobile.copyText(text))) return;
       alert('Copied all data to clipboard!');
     } catch (err) {
       alert('Failed to copy: ' + err);
@@ -61,7 +64,8 @@ export default function DataGeneratorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-background text-white">
+      <SiteHeader />
       <div className="container mx-auto px-4 py-12 max-w-6xl">
         {/* Hero Section */}
         <div className="text-center mb-12 space-y-4">
@@ -95,7 +99,7 @@ export default function DataGeneratorPage() {
                 type="number"
                 id="count"
                 value={count}
-                onChange={(e) => setCount(Math.min(Math.max(parseInt(e.target.value) || 1, 1), 50))}
+                onChange={(e) => setCount(e.target.value)}
                 min="1"
                 max="50"
                 className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl text-base 
@@ -107,7 +111,7 @@ export default function DataGeneratorPage() {
             <div className="flex gap-3 flex-wrap">
               <button
                 onClick={generateData}
-                disabled={loading}
+                disabled={loading || !validCount}
                 className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold rounded-xl 
                          hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed
                          transform transition-all hover:scale-105 hover:shadow-xl active:scale-95"

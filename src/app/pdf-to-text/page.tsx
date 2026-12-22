@@ -67,7 +67,7 @@ export default function PdfToTextPage() {
 
   const copyToClipboard = async () => {
     try {
-      await Mobile.copyText(extractedText);
+      if (!(await Mobile.copyText(extractedText))) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

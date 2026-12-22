@@ -24,13 +24,14 @@ export default function JsonFormatterPage() {
       setError(null);
       setCopied(false);
     } catch (e: unknown) {
+      setOutput('');
       setError(e instanceof Error ? e.message : "Invalid JSON");
     }
   };
 
   const copyToClipboard = async () => {
     if (output) {
-      await Mobile.copyText(output);
+      if (!(await Mobile.copyText(output))) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -59,7 +60,7 @@ export default function JsonFormatterPage() {
           </div>
           <textarea
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => { setInput(e.target.value); setOutput(''); setError(null); setCopied(false); }}
             placeholder="Paste your JSON here..."
             className="w-full h-48 sm:h-64 px-5 py-4 bg-black/40 border border-white/10 rounded-xl text-white font-mono text-sm placeholder-gray-600 focus:outline-none focus:border-indigo-500/50 transition-colors resize-none"
           />

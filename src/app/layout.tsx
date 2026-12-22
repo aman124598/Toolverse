@@ -12,6 +12,8 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+export const viewport = { themeColor: "#081421" };
+
 export const metadata: Metadata = {
   title: {
     default: "Toolverse - Free Online Tools",
@@ -19,10 +21,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/icon.svg",
-    apple: "/icon.svg",
+    apple: "/apple-touch-icon.png",
   },
   description:
-    "70+ free online tools for PDFs, calculations, text formatting, and more. No signup required. No limits.",
+    "Free online tools for PDFs, calculations, text formatting, and more. No signup required.",
   keywords: [
     "free online tools",
     "pdf tools",
@@ -39,14 +41,14 @@ export const metadata: Metadata = {
     locale: "en_US",
     title: "Toolverse - Free Online Tools",
     description:
-      "70+ free online tools for PDFs, calculations, text formatting, and more.",
+      "Free online tools for PDFs, calculations, text formatting, and more.",
     siteName: "Toolverse",
   },
   twitter: {
     card: "summary_large_image",
     title: "Toolverse - Free Online Tools",
     description:
-      "70+ free online tools for PDFs, calculations, text formatting, and more.",
+      "Free online tools for PDFs, calculations, text formatting, and more.",
   },
   robots: {
     index: true,
@@ -60,8 +62,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="font-sans antialiased text-white bg-black">
+    <html lang="en" data-theme="night" className={inter.variable}>
+      <body className="font-sans antialiased text-white bg-background">
         <ToolStackProvider>
           {children}
           <MyStackDrawer />

@@ -1,11 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --background: #000000;
+  --background: #081421;
+  color-scheme: dark;
   --foreground: #ffffff;
 }
 
+@custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
+
+@theme {
+  --color-accent: #60eed3;
+  --color-gray-900: #0c1b2c;
+  --color-gray-800: #14273b;
+  --color-gray-700: #233a50;
+  --color-gray-500: #90a5ba;
+  --color-gray-400: #acbfd1;
+  --color-zinc-900: #102237;
+  --color-zinc-800: #20384c;
+  --color-purple-300: #9bfae6;
+  --color-purple-400: #60eed3;
+  --color-purple-500: #10766e;
+  --color-purple-600: #10645e;
+  --color-pink-400: #8fbdff;
+  --color-pink-500: #315aa2;
+  --color-pink-600: #254c89;
+}
+
 @theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 }
@@ -52,7 +74,7 @@ body {
 
 /* Focus outline */
 *:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.3);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -94,7 +116,7 @@ body {
 
 /* Glow effect */
 .glow {
-  box-shadow: 0 0 40px -10px rgba(139, 92, 246, 0.5);
+  box-shadow: 0 0 40px -10px rgb(96 238 211 / 30%);
 }
 
 /* Smooth image loading */
@@ -103,3 +125,65 @@ img {
   transition: opacity 0.3s ease;
 }
 
+
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 22% 0%, #16685e42, transparent 52%),
+    radial-gradient(ellipse at 94% 22%, #315aa237, transparent 48%);
+}
+
+.site-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#aacbdf29 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, black, transparent 80%);
+}
+
+.brand-card {
+  background: linear-gradient(130deg, #14283bea, #0e1e30ed);
+  border-color: #a5d6ff24;
+  box-shadow: 0 12px 32px #020c161f;
+}
+
+a:hover .brand-card, a:focus-visible .brand-card {
+  border-color: #60eed385;
+  transform: translateY(-3px);
+}
+
+.brand-tile {
+  background: #60eed310;
+  border: 1px solid #60eed32b;
+  color: var(--color-accent);
+}
+
+.brand-action {
+  background: var(--color-accent);
+  color: #052120;
+  border-radius: 0.8rem;
+  box-shadow: 0 5px 24px #43e6ce1a;
+}
+
+.brand-action:hover { background: #97f8e4; }
+
+input, textarea, select { accent-color: var(--color-accent); }
+:is(input, textarea, select, button, a):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+button:enabled { cursor: pointer; }
+h1, h2 { text-wrap: balance; letter-spacing: -0.035em; }
+::selection { background: #60eed3; color: #081421; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

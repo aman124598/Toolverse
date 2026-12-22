@@ -1,5 +1,7 @@
 'use client';
 
+import SiteHeader from '@/components/SiteHeader';
+
 import { useState } from 'react';
 
 export default function GstCalculatorPage() {
@@ -32,7 +34,8 @@ export default function GstCalculatorPage() {
   const gstRates = ['0', '5', '12', '18', '28'];
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-background text-white">
+      <SiteHeader />
       <div className="max-w-4xl mx-auto px-6 py-20">
         <div className="text-center mb-12">
           <span className="text-6xl mb-6 inline-block">💰</span>

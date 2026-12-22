@@ -15,22 +15,32 @@ export default function PasswordGeneratorPage() {
   const [copied, setCopied] = useState(false);
 
   const generatePassword = () => {
-    let charset = '';
-    if (includeUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    if (includeLowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
-    if (includeNumbers) charset += '0123456789';
-    if (includeSymbols) charset += '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+    const groups: string[] = [];
+    if (includeUppercase) groups.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+    if (includeLowercase) groups.push('abcdefghijklmnopqrstuvwxyz');
+    if (includeNumbers) groups.push('0123456789');
+    if (includeSymbols) groups.push('!@#$%^&*()_+~`|}{[]:;?><,./-=');
 
-    if (charset === '') {
+    if (!groups.length) {
       setPassword('Select at least one option');
       return;
     }
 
-    let newPassword = '';
-    for (let i = 0; i < length; i++) {
-      newPassword += charset.charAt(Math.floor(Math.random() * charset.length));
+    const randomIndex = (size: number) => {
+      const sample = new Uint32Array(1);
+      const limit = Math.floor(2 ** 32 / size) * size;
+      do { crypto.getRandomValues(sample); } while (sample[0] >= limit);
+      return sample[0] % size;
+    };
+    const pick = (group: string) => group[randomIndex(group.length)];
+    const characters = groups.map(pick);
+    const alphabet = groups.join('');
+    while (characters.length < length) characters.push(pick(alphabet));
+    for (let i = characters.length - 1; i > 0; i--) {
+      const j = randomIndex(i + 1);
+      [characters[i], characters[j]] = [characters[j], characters[i]];
     }
-    setPassword(newPassword);
+    setPassword(characters.join(''));
     setCopied(false);
   };
 
@@ -39,9 +49,9 @@ export default function PasswordGeneratorPage() {
     generatePassword();
   }, []);
 
-  const copyToClipboard = () => {
+  const copyToClipboard = async () => {
     if (password && password !== 'Select at least one option') {
-      void Mobile.copyText(password);
+      if (!(await Mobile.copyText(password))) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

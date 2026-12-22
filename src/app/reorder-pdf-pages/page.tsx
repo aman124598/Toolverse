@@ -299,7 +299,7 @@ export default function ReorderPdfPagesPage() {
                   download={`reordered_${file?.name}`}
                   className="block w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl font-semibold text-lg text-center text-white hover:opacity-90 transition-all shadow-[0_0_30px_rgba(16,185,129,0.3)]"
                 >
-                  Download Masterpiece
+                  Download reordered PDF
                 </a>
               </StitchContainer>
               
@@ -348,7 +348,7 @@ export default function ReorderPdfPagesPage() {
                  <div className="w-5 h-5 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
                </div>
                <div>
-                 <p className="font-medium text-white">Reordering Matrix...</p>
+                 <p className="font-medium text-white">Reordering pages...</p>
                  <p className="text-sm text-gray-400">Processing pages</p>
                </div>
              </div>

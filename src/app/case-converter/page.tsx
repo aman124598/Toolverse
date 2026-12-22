@@ -11,18 +11,18 @@ export default function CaseConverterPage() {
 
   const copyToClipboard = async () => {
     if (text) {
-      await Mobile.copyText(text);
+      if (!(await Mobile.copyText(text))) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
   };
 
   const toSentenceCase = () => {
-    setText(text.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g, c => c.toUpperCase()));
+    setText(text.toLowerCase().replace(/(^|[.!????\n])([^\p{L}\p{N}]*\p{L})/gu, c => c.toUpperCase()));
   };
 
   const toTitleCase = () => {
-    setText(text.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '));
+    setText(text.toLowerCase().replace(/(^|[\s-])\p{L}/gu, c => c.toUpperCase()));
   };
 
   return (

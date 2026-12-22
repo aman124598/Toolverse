@@ -102,9 +102,9 @@ const unitCategories = {
     color: 'from-rose-500 to-pink-500',
     units: [
       { id: 'mps', name: 'Meters/sec', symbol: 'm/s', factor: 1 },
-      { id: 'kmph', name: 'Km/hour', symbol: 'km/h', factor: 0.277778 },
+      { id: 'kmph', name: 'Km/hour', symbol: 'km/h', factor: 1 / 3.6 },
       { id: 'mph', name: 'Miles/hour', symbol: 'mph', factor: 0.44704 },
-      { id: 'knot', name: 'Knot', symbol: 'kn', factor: 0.514444 },
+      { id: 'knot', name: 'Knot', symbol: 'kn', factor: 1852 / 3600 },
       { id: 'fps', name: 'Feet/sec', symbol: 'ft/s', factor: 0.3048 },
     ]
   },
@@ -149,14 +149,14 @@ export default function UnitConverterPage() {
   const addToHistory = () => {
     const fromSymbol = currentUnits.find(u => u.id === fromUnit)?.symbol;
     const toSymbol = currentUnits.find(u => u.id === toUnit)?.symbol;
-    const entry = `${value} ${fromSymbol} = ${result.toLocaleString('en-US', { maximumFractionDigits: 6 })} ${toSymbol}`;
+    const entry = `${value} ${fromSymbol} = ${result.toLocaleString('en-US', { maximumSignificantDigits: 12 })} ${toSymbol}`;
     setHistory(prev => [entry, ...prev.slice(0, 9)]);
   };
 
   return (
     <ToolLayout
       title="Unit Converter"
-      description="Convert between 100+ units across 8 categories"
+      description={`Convert between ${Object.values(unitCategories).reduce((sum, group) => sum + group.units.length, 0)} units across ${Object.keys(unitCategories).length} categories`}
       icon={Icons.scale}
       gradient={currentCategory.color}
     >
@@ -230,7 +230,7 @@ export default function UnitConverterPage() {
             ))}
           </select>
           <div className={`w-full px-4 py-4 bg-gradient-to-r ${currentCategory.color}/20 border border-white/10 rounded-xl text-2xl font-semibold text-white`}>
-            {result.toLocaleString('en-US', { maximumFractionDigits: 10 })}
+            {result.toLocaleString('en-US', { maximumSignificantDigits: 12 })}
           </div>
         </div>
       </div>
@@ -243,7 +243,7 @@ export default function UnitConverterPage() {
         >
           <span className="text-gray-300">
             {value} {currentUnits.find(u => u.id === fromUnit)?.symbol} = {' '}
-            <span className="font-semibold text-white">{result.toLocaleString('en-US', { maximumFractionDigits: 6 })}</span>
+            <span className="font-semibold text-white">{result.toLocaleString('en-US', { maximumSignificantDigits: 12 })}</span>
             {' '}{currentUnits.find(u => u.id === toUnit)?.symbol}
           </span>
           <span className="ml-3 text-xs text-gray-500 group-hover:text-gray-400">Click to save</span>

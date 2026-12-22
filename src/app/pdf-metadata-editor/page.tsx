@@ -16,7 +16,7 @@ export default function PdfMetadataEditorPage() {
     creationDate: '', modificationDate: '', pageCount: 0,
   });
   const [saving, setSaving] = useState(false);
-  const [result, setResult] = useState<{ url: string } | null>(null);
+  const [result, setResult] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFileDrop = useCallback(async (e: React.DragEvent) => {
@@ -41,7 +41,7 @@ export default function PdfMetadataEditorPage() {
         modificationDate: pdf.getModificationDate()?.toLocaleString() || 'Not set',
         pageCount: pdf.getPageCount(),
       });
-      setResult(null); setError(null);
+      setResult(false); setError(null);
     } catch { setError('Failed to load PDF.'); }
   };
 
@@ -57,9 +57,8 @@ export default function PdfMetadataEditorPage() {
       pdf.setProducer(metadata.producer || 'Toolverse');
       pdf.setModificationDate(new Date());
       const blob = new Blob([new Uint8Array(await pdf.save())], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      setResult({ url });
       await Mobile.saveFile(blob, `updated_${file.name}`);
+      setResult(true);
     } catch { setError('Failed to save metadata'); }
     finally { setSaving(false); }
   };
@@ -96,7 +95,7 @@ export default function PdfMetadataEditorPage() {
                   <span className="text-xs text-gray-400">{formatSize(file.size)}</span>
                 </div>
               </div>
-              <button onClick={() => { setFile(null); setResult(null); }} className="p-2 hover:bg-white/10 rounded-xl transition-colors">
+              <button onClick={() => { setFile(null); setResult(false); }} className="p-2 hover:bg-white/10 rounded-xl transition-colors">
                 <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
@@ -200,7 +199,7 @@ export default function PdfMetadataEditorPage() {
               <div><h3 className="font-semibold text-emerald-400 text-xl">Metadata Updated!</h3><p className="text-sm text-gray-400">File downloaded to your machine automatically</p></div>
             </div>
           </StitchContainer>
-          <button onClick={() => { setFile(null); setResult(null); }} className="w-full py-4 bg-white/5 hover:bg-white/10 rounded-2xl text-gray-400 hover:text-white transition-colors border border-white/10">Edit Another PDF Properties</button>
+          <button onClick={() => { setFile(null); setResult(false); }} className="w-full py-4 bg-white/5 hover:bg-white/10 rounded-2xl text-gray-400 hover:text-white transition-colors border border-white/10">Edit Another PDF Properties</button>
         </div>
       )}
     </ToolLayout>

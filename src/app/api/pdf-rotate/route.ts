@@ -1,52 +1,15 @@
+import { selectedPages } from '@/lib/pdf-pages';
 import { NextRequest, NextResponse } from 'next/server';
 import { PDFDocument, degrees } from 'pdf-lib';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
-const VALID_ROTATIONS = [0, 90, 180, 270, -90, -180, -270];
-
-function parsePageRanges(rangeStr: string, totalPages: number): number[] {
-  if (!rangeStr || rangeStr.toLowerCase() === 'all') {
-    return Array.from({ length: totalPages }, (_, i) => i);
-  }
-
-  const pages: Set<number> = new Set();
-  const parts = rangeStr.split(',').map(r => r.trim()).filter(Boolean);
-
-  for (const part of parts) {
-    if (part.toLowerCase() === 'odd') {
-      for (let i = 0; i < totalPages; i += 2) pages.add(i);
-      continue;
-    }
-    if (part.toLowerCase() === 'even') {
-      for (let i = 1; i < totalPages; i += 2) pages.add(i);
-      continue;
-    }
-    if (part.includes('-')) {
-      const [startStr, endStr] = part.split('-').map(n => n.trim());
-      const start = parseInt(startStr);
-      const end = endStr.toLowerCase() === 'end' ? totalPages : parseInt(endStr);
-      if (!isNaN(start) && !isNaN(end)) {
-        for (let i = Math.max(1, start); i <= Math.min(end, totalPages); i++) {
-          pages.add(i - 1);
-        }
-      }
-    } else {
-      const num = parseInt(part);
-      if (!isNaN(num) && num >= 1 && num <= totalPages) {
-        pages.add(num - 1);
-      }
-    }
-  }
-
-  return Array.from(pages).sort((a, b) => a - b);
-}
 
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;
     const rotation = parseInt(formData.get('rotation') as string || '90');
-    const pages = formData.get('pages') as string || 'all';
+    const pages = String(formData.get('pages') ?? 'all').trim();
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
@@ -82,12 +45,13 @@ export async function POST(request: NextRequest) {
     }
 
     const arrayBuffer = await file.arrayBuffer();
-    const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const pdfDoc = await PDFDocument.load(arrayBuffer);
     const allPages = pdfDoc.getPages();
     const totalPages = allPages.length;
 
     // Parse page selection with range support
-    const pageIndices = parsePageRanges(pages, totalPages);
+    const pageIndices = pages === 'all' ? pdfDoc.getPageIndices()
+      : selectedPages(pages, totalPages, true).map(page => page - 1);
 
     if (pageIndices.length === 0) {
       return NextResponse.json(
@@ -102,7 +66,7 @@ export async function POST(request: NextRequest) {
       if (index >= 0 && index < allPages.length) {
         const page = allPages[index];
         const currentRotation = page.getRotation().angle;
-        page.setRotation(degrees(currentRotation + normalizedRotation));
+        page.setRotation(degrees((currentRotation + normalizedRotation) % 360));
         rotatedCount++;
       }
     }
